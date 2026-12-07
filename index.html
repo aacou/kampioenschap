@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kampioenschap matchtraining</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#b4502b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Matchtraining">
+<script src="config.js"></script>
+<link id="fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style id="css">
+/* VOICE: tennisclub op toernooidag: helder, sportief.
+   IDEA: het toernooibord in de clubhuis-kantine, met een gravelterrein als kop.
+   PICTURE: gravelband met witte terreinlijnen en een tennisbal; daarna het plaatsenbord.
+   COLOUR and TYPE: gravel, wit, balgeel, marine; Barlow Condensed + Barlow.
+   LAYOUT: rode kopband, daarna banden per stap; stapelt onder 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121316);--panel:light-dark(#f3f3f1,#1c1e22);--line:light-dark(#d9d9d4,#34373d);--ink:light-dark(#141414,#f1f1ef);--mute:light-dark(#5b5d61,#a6a9ae);--red:light-dark(#b4502b,#d9693f);--clay:#b4502b;--ball:#d6f03c;--blue:light-dark(#1c3d6e,#9db8e8);--win:light-dark(#f3fad0,#2a3012)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:34px;text-wrap:balance}.sub{color:var(--mute);margin:6px 0 20px;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}.page[hidden]{display:none}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input,select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}button.red{background:var(--red);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* kop */
+.top{position:relative;overflow:hidden;color:#fff;padding:clamp(28px,4vw,48px) max(5vw,16px) 26px;background:radial-gradient(ellipse at 15% -10%,rgba(255,255,255,.16),transparent 55%),radial-gradient(ellipse at 100% 120%,rgba(70,20,5,.35),transparent 60%),var(--clay)}
+.hwrap{position:relative;max-width:1240px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);gap:28px;align-items:center}
+#evTitle{font:700 clamp(42px,7.5vw,84px)/1 "Barlow Condensed",sans-serif;margin:0;color:#fff;text-wrap:balance;text-shadow:0 2px 0 rgba(80,25,5,.25)}
+.idot{position:relative;display:inline-block}
+.idot i{position:absolute;left:50%;top:.15em;width:.25em;height:.25em;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-50 -50 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22 cx=%22.35%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23fbffc4%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23dbf23f%22/%3E%3Cstop offset=%221%22 stop-color=%22%2393ad12%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle r=%2248%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M-33-35C-12-14-12 14-33 35M33-35C12-14 12 14 33 35%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 .02em .02em rgba(60,20,5,.35))}
+.tedit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#evName{flex:1 1 320px;resize:none;overflow:hidden;field-sizing:content;font:700 clamp(26px,4vw,40px)/1.1 "Barlow Condensed",sans-serif;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.6);color:#fff;padding:6px 12px;border-radius:8px}
+.tbtn{margin-top:12px}.tedit[hidden],.meta[hidden]{display:none}
+.balls{position:relative;height:250px}
+.balls span{position:absolute;display:block;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-50 -50 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22 cx=%22.35%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23fbffc4%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23dbf23f%22/%3E%3Cstop offset=%221%22 stop-color=%22%2393ad12%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle r=%2248%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M-33-35C-12-14-12 14-33 35M33-35C12-14 12 14 33 35%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 12px 10px rgba(60,20,5,.4))}
+.b1{width:150px;height:150px;right:8%;bottom:4px}.b2{width:78px;height:78px;left:6%;top:18px}.b3{width:46px;height:46px;right:4%;top:6px}.b4{width:32px;height:32px;left:30%;bottom:22px}.b5{width:22px;height:22px;left:48%;top:46px}
+@media(max-width:760px){.b1{width:72px;height:72px;right:4%;bottom:6px}.b2{width:46px;height:46px;left:0;top:22px}.b3{width:30px;height:30px;right:26%;top:4px}.b4{width:24px;height:24px;left:22%;bottom:8px}.b5{display:none}
+.hwrap{grid-template-columns:minmax(0,1fr);gap:12px}.balls{height:86px;order:2}}
+.meta{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;align-items:end}
+.meta label{display:grid;font-size:13px;gap:2px;opacity:.95}.meta input{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff;color-scheme:dark}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;font-weight:600}nav a{color:#fff;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:99px;border:1.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.08)}nav a:hover{background:rgba(255,255,255,.14)}nav a[aria-current=page]{background:#fff;color:var(--clay);border-color:#fff}nav a[hidden],#tabs[hidden],.meta label[hidden]{display:none}
+#mode{font-size:13px;opacity:.95;max-width:70ch}.orgrow{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-top:10px}
+.lite{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.5);min-height:40px;padding:6px 14px}.orgf{display:flex;gap:8px;background:none;padding:0;flex-wrap:wrap}.orgf input{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5);color:#fff;width:180px}.orgf input::placeholder{color:rgba(255,255,255,.8)}
+#note{margin-top:10px;background:#fff;color:#8a2a12;font-weight:600;padding:10px 14px;border-radius:8px}
+/* inschrijving */
+.reg{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:start}
+form{display:grid;gap:12px;background:var(--panel);padding:20px;border-radius:12px}form label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.me-card{background:var(--win);border-radius:12px;padding:16px 18px;margin:12px 0;display:grid;gap:10px}.me-card b{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.gx{border:0;padding:0;margin:0;display:flex;gap:10px;flex-wrap:wrap}.gx legend{font-weight:600;font-size:14px;padding:0;margin-bottom:4px;width:100%}.gx label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;cursor:pointer}.gx label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.gx input{min-height:0;width:18px;height:18px;margin:0}
+.slot select{min-height:30px;padding:2px 6px;font-size:13px;width:auto;margin-top:4px}.vvset{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:15px;width:100%}.vvset input{width:84px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--win);margin-left:6px;vertical-align:2px}.tag.no{background:var(--panel);color:var(--mute)}
+.msg{min-height:22px;font-size:14px;color:var(--red);font-weight:600}
+.count{font:700 44px/1 "Barlow Condensed",sans-serif;margin-bottom:12px}.slot.me{box-shadow:0 0 0 3px var(--ball)}.tm.mine{box-shadow:inset 4px 0 0 var(--ball)}.m .tie{font-size:13px;font-weight:600;padding:0 12px 8px;color:var(--mute)}.count small{font-size:18px;color:var(--mute);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{position:relative;min-height:74px;border-radius:10px;background:var(--panel);border:1.5px dashed var(--line);padding:8px 10px;display:grid;align-content:start}
+.slot.on{background:var(--bg);border:1.5px solid var(--ink);border-left:6px solid var(--blue)}.slot.res.on{border-left-color:var(--red)}
+.slot .n{font-size:13px;color:var(--mute);font-weight:600}.slot .nm{font-weight:600;overflow-wrap:anywhere;padding-right:28px}.slot .pt{font-size:14px;color:var(--mute)}
+.slot .x{position:absolute;top:4px;right:4px;min-height:32px;width:32px;padding:0;background:transparent;color:var(--mute);border-radius:6px}
+.slot .x:hover{background:var(--line);color:var(--ink)}
+.lab{font:700 20px/1 "Barlow Condensed",sans-serif;margin:18px 0 8px}
+/* duo's */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 18px;font-size:15px}.stats b{font:700 26px/1 "Barlow Condensed",sans-serif;display:block}
+.duos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.duo{border:1.5px solid var(--ink);border-radius:12px;padding:14px;display:grid;gap:6px}
+.duo .hd{display:flex;justify-content:space-between;align-items:baseline}.duo .L{font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.duo .sum{font:700 30px/1 "Barlow Condensed",sans-serif}.duo .pl{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+.duo select{min-height:36px;padding:4px 8px;font-size:14px;width:100%}
+.empty{background:var(--panel);border-radius:12px;padding:22px;color:var(--mute)}
+/* schema */
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rh{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:4px}.rt{font-size:14px;color:var(--mute);margin-bottom:12px}
+.m{border:1.5px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.m .mh{display:flex;justify-content:space-between;gap:8px;background:var(--panel);padding:6px 12px;font-size:13px;font-weight:600;color:var(--mute)}
+.m .mh b{color:var(--ink)}
+.tm{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:8px;align-items:center;padding:8px 12px}.tm+.tm{border-top:1px solid var(--line)}
+.tm.w{background:var(--win)}.tm.d{background:var(--panel)}.tm.w .tn::after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;border-radius:50%;background:var(--ball);box-shadow:inset 0 0 0 1.5px #6d7d14;vertical-align:1px}
+.tn{font-weight:600;line-height:1.25}.tn small{display:block;font-weight:400;color:var(--mute);font-size:13px}.tn.tbd{color:var(--mute);font-weight:500}
+.tm input{text-align:right;width:72px;padding:6px 10px}
+.m .err{color:var(--red);font-size:13px;font-weight:600;padding:0 12px 8px}
+/* ranking */
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.r,th.r{text-align:right;white-space:nowrap}
+td.pos{font:700 28px/1 "Barlow Condensed",sans-serif;width:64px;vertical-align:middle}.medal{width:40px;height:54px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}tr.p1 td.pos{color:var(--red)}
+.scroll{overflow-x:auto}
+@media(max-width:1000px){.duos{grid-template-columns:repeat(2,minmax(0,1fr))}.rounds{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.reg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.duos{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.hide-s{display:none}}
+</style></head><body>
+<div id="app">
+<header class="top"><div class="hwrap"><div class="hmain">
+<h1 id="evTitle">Kampioenschap matchtraining</h1>
+<button class="lite tbtn" id="titleBtn" data-act="titleEdit" hidden>Titel wijzigen</button>
+<div class="tedit" id="titleBox" hidden><textarea id="evName" rows="1" placeholder="Naam van je tennisevent" aria-label="Titel van het event"></textarea><button class="lite" data-act="titleDone">Opslaan</button><button class="lite" data-act="titleCancel">Annuleren</button></div>
+<div class="meta">
+<label>Datum<input id="evDate" type="date"></label>
+<label>Start eerste ronde<input id="evStart" type="time"></label>
+<label>Minuten per ronde<input id="evDur" type="number" min="5" step="5" style="width:110px"></label>
+</div>
+<nav id="tabs" aria-label="Pagina's"><a href="#inschrijven" data-tab="inschrijven">Inschrijven</a><a href="#duos" data-tab="duos">Duo's</a><a href="#schema" data-tab="schema">Spelschema</a><a href="#ranking" data-tab="ranking">Ranking</a></nav>
+<div class="orgrow"><div id="mode"></div><div id="org"></div></div><div id="note" role="alert" style="display:none"></div>
+</div>
+<div class="balls" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span><span class="b5"></span></div>
+</div></header>
+
+<section class="band page" id="p-inschrijven"><div>
+<h2>Inschrijven</h2>
+<p class="sub">16 vaste plaatsen en 4 reserveplaatsen. Wie inschrijft als de 16 plaatsen vol zijn, komt automatisch op de reservelijst. Valt iemand weg, dan schuift de eerste reserve door.</p>
+<div class="reg">
+<div>
+<div class="count" id="count"></div>
+<div id="regInfo"></div>
+<form id="f" autocomplete="off">
+<h3 id="fTitle" style="font-size:24px">Schrijf je in</h3>
+<label>Naam<input id="fName" required maxlength="40"></label>
+<label>Punten<input id="fPts" inputmode="decimal" required placeholder="bv. 20"></label>
+<fieldset class="gx"><legend>Geslacht</legend><label><input type="radio" name="fG" value="M"> M</label><label><input type="radio" name="fG" value="V"> V</label></fieldset>
+<button type="submit" id="fBtn">Inschrijven</button>
+<div class="msg" id="fMsg" role="status"></div>
+</form>
+<div id="demo"></div>
+</div>
+<div><div id="listHide" class="empty" hidden></div><div id="lists"><div class="lab">Vaste plaatsen</div><div class="board" id="board"></div>
+<div class="lab">Reserves</div><div class="board" id="resv"></div></div></div>
+</div>
+</div></section>
+
+<section class="band page" id="p-duos"><div>
+<h2>Duo's</h2>
+<div class="bar" id="duoBar"></div>
+<div id="duoOut"></div>
+</div></section>
+
+<section class="band page" id="p-schema"><div>
+<h2>Spelschema</h2>
+<div class="bar" id="schBar"></div>
+<div id="schOut"></div>
+</div></section>
+
+<section class="band page" id="p-ranking"><div>
+<h2>Ranking</h2>
+<p class="sub" id="rkSub"></p>
+<div class="bar" id="rkBar"></div>
+<div id="rkOut"></div>
+</div></section>
+</div>
+<script id="mock">(function(){
+var ORGANISATOR_CODE='test';
+function load_(){try{var r=localStorage.getItem('dt-mock-state');return r?JSON.parse(r):blank_()}catch(e){return blank_()}}
+function save_(s){s.v=(s.v||0)+1;try{localStorage.setItem('dt-mock-state',JSON.stringify(s))}catch(e){}}
+function withLock_(fn){return fn(load_())}
+/* ===== Gedeelde logica: inschrijvingen, scores en beheer ===== */
+var MATCHES_ = ['q1','q2','q3','q4','s1','s2','p1','p2','f','b3','f5','f7'];
+var MAX_SPELERS_ = 20;
+
+function uid_() { return Math.random().toString(36).slice(2, 10); }
+function err_(m) { throw new Error(m); }
+function blank_() {
+  return { cfg: { name: 'Kampioenschap matchtraining', date: '', start: '', dur: 30, vv: 10, duos: null, draw: null },
+           players: [], scores: {}, v: 0 };
+}
+function byTs_(a, b) { return (a.ts - b.ts) || (a.id < b.id ? -1 : 1); }
+/* Iedereen mag de inschrijvingen zien, ook vóór de eigen inschrijving. */
+function canSee_(s, auth) { return true; }
+function pub_(s, full) {
+  return { cfg: s.cfg, scores: s.scores, v: s.v, full: !!full,
+           players: s.players.map(function (p, i) {
+             return full ? { id: p.id, name: p.name, pts: p.pts, g: p.g, ts: p.ts }
+                         : { id: 'h' + i, name: '', pts: 0, g: '', ts: p.ts, hidden: true };
+           }) };
+}
+function cleanPlayer_(o) {
+  var name = String(o.name == null ? '' : o.name).trim().replace(/\s+/g, ' ').slice(0, 40);
+  var pts = Number(String(o.pts).replace(',', '.'));
+  if (!name) err_('Vul een naam in.');
+  if (String(o.pts).trim() === '' || !isFinite(pts) || pts < 0 || pts > 100000) err_('Vul een geldig aantal punten in (0 of meer).');
+  if (o.g !== 'M' && o.g !== 'V') err_('Kies het geslacht: M of V.');
+  return { name: name, pts: pts, g: o.g };
+}
+function dup_(s, name, exceptId) {
+  var n = name.toLowerCase();
+  return s.players.some(function (p) { return p.id !== exceptId && p.name.toLowerCase() === n; });
+}
+function addPlayer_(s, o, ts) {
+  var p = cleanPlayer_(o);
+  if (s.players.length >= MAX_SPELERS_) err_('Alle plaatsen en reserveplaatsen zijn bezet.');
+  if (dup_(s, p.name)) err_(p.name + ' staat al op de lijst.');
+  p.id = uid_(); p.token = uid_() + uid_(); p.ts = ts || Date.now();
+  s.players.push(p);
+  return p;
+}
+
+function getState(auth) { var s = load_(); return pub_(s, canSee_(s, auth)); }
+
+function checkPin(pin) { return String(pin) === String(ORGANISATOR_CODE); }
+
+function register(name, pts, g) {
+  return withLock_(function (s) {
+    var p = addPlayer_(s, { name: name, pts: pts, g: g });
+    save_(s);
+    return { id: p.id, token: p.token, state: pub_(s, true) };
+  });
+}
+
+function unregister(id, token) {
+  return withLock_(function (s) {
+    var p = s.players.filter(function (x) { return x.id === id; })[0];
+    if (!p) return pub_(s, !!s.cfg.duos);
+    if (p.token !== token) err_('Je kan alleen je eigen inschrijving intrekken.');
+    var pos = s.players.slice().sort(byTs_).indexOf(p);
+    if (s.cfg.duos && pos < 16) err_('De duo\'s zijn al gemaakt. Vraag de organisator om je te vervangen door een reserve.');
+    s.players = s.players.filter(function (x) { return x.id !== id; });
+    save_(s);
+    return pub_(s, !!s.cfg.duos);
+  });
+}
+
+function setScore(mid, o) {
+  if (MATCHES_.indexOf(mid) < 0) err_('Onbekende wedstrijd.');
+  return withLock_(function (s) {
+    if (!s.cfg.duos) err_('Er is nog geen spelschema.');
+    if (o == null) { delete s.scores[mid]; }
+    else {
+      var a = Number(o.a), b = Number(o.b);
+      var num = function (v) { if (v == null || v === '') return null; v = Number(v); if (!isFinite(v) || v < 0 || v > 99 || v % 1) err_('Vul een geldig aantal games in.'); return v; };
+      if (!(a >= 0 && a <= 7 && b >= 0 && b <= 7)) err_('Ongeldige wedstrijd.');
+      s.scores[mid] = { a: a, b: b, sa: num(o.sa), sb: num(o.sb) };
+    }
+    save_(s);
+    return pub_(s, true);
+  });
+}
+
+function admin(pin, op, d) {
+  if (!checkPin(pin)) err_('Verkeerde organisatorcode.');
+  d = d || {};
+  return withLock_(function (s) {
+    if (op === 'add') addPlayer_(s, d);
+    else if (op === 'addMany') { var t0 = Date.now(); (d.list || []).forEach(function (o, i) { addPlayer_(s, o, t0 + i); }); }
+    else if (op === 'put') {
+      var p = s.players.filter(function (x) { return x.id === d.id; })[0];
+      if (!p) err_('Speler niet gevonden.');
+      var c = cleanPlayer_({ name: d.name != null ? d.name : p.name, pts: d.pts != null ? d.pts : p.pts, g: d.g != null ? d.g : p.g });
+      if (dup_(s, c.name, p.id)) err_(c.name + ' staat al op de lijst.');
+      p.name = c.name; p.pts = c.pts; p.g = c.g;
+      if (typeof d.ts === 'number') p.ts = d.ts;
+    }
+    else if (op === 'del') s.players = s.players.filter(function (x) { return x.id !== d.id; });
+    else if (op === 'cfg') {
+      var c2 = s.cfg;
+      if (typeof d.name === 'string') c2.name = d.name.slice(0, 80);
+      if (typeof d.date === 'string') c2.date = d.date.slice(0, 10);
+      if (typeof d.start === 'string') c2.start = d.start.slice(0, 5);
+      if (isFinite(Number(d.dur)) && Number(d.dur) > 0) c2.dur = Number(d.dur);
+      if (isFinite(Number(d.vv)) && Number(d.vv) >= 0) c2.vv = Number(d.vv);
+      if ('duos' in d) c2.duos = Array.isArray(d.duos) && d.duos.length === 8 ? d.duos.map(function (x) { return [String(x[0]), String(x[1])]; }) : null;
+      if ('draw' in d) c2.draw = Array.isArray(d.draw) && d.draw.length === 8 ? d.draw.map(Number) : null;
+      if (d.resetScores) s.scores = {};
+    }
+    else if (op === 'clearScores') s.scores = {};
+    else if (op === 'wipe') { s.players = []; s.scores = {}; s.cfg.duos = null; s.cfg.draw = null; }
+    else err_('Onbekende actie.');
+    save_(s);
+    return pub_(s, true);
+  });
+}
+
+window.MOCK={getState:getState,checkPin:checkPin,register:register,unregister:unregister,setScore:setScore,admin:admin};})()</script>
+<script id="main">{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('nl-BE',{maximumFractionDigits:2});
+const VV_MAX=45,CAP=16,RES=4,LET='ABCDEFGH',KEY='duotoernooi-v2';
+const S={name:'Kampioenschap matchtraining',date:'',start:'',dur:30,vv:10,players:[],duos:null,draw:null,scores:{}};
+let editTitle=false,showLogin=false,me=null,role='load',note='',sols=[],solIx=0,showMore=false;
+const armed={};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const isAdm=()=>role==='admin';
+const canW=()=>role==='admin'||role==='player';
+
+/* ---------- opslag: Google Apps Script (of een lokale testversie) ---------- */
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const API=typeof window.API_URL==='string'&&/^https:\/\/script\.google(usercontent)?\.com\//.test(window.API_URL.trim())?window.API_URL.trim():'';
+const LIVE=!!API;
+let VER=-1,lastFull=false,PIN=null,mineList=[];try{mineList=JSON.parse(LS('dt-mine')||'[]')||[]}catch(e){mineList=[]}
+const saveMine=()=>LS('dt-mine',JSON.stringify(mineList));
+async function call(fn,...a){if(!LIVE){await new Promise(r=>setTimeout(r,60));return JSON.parse(JSON.stringify(window.MOCK[fn](...a)))}
+ let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a}),redirect:'follow'})}catch(e){throw new Error('Geen verbinding met de opslag. Controleer je internet en probeer opnieuw.')}
+ let j;try{j=await r.json()}catch(e){throw new Error('De opslag gaf een onverwacht antwoord. Controleer de link in config.js.')}
+ if(!j.ok)throw new Error(j.error||'Er ging iets mis.');return j.result}
+const sortP=()=>S.players.sort((a,b)=>(a.ts-b.ts)||(a.id<b.id?-1:1));
+function apply(st){if(!st||!st.cfg||st.v<VER)return;const c=st.cfg;S.name=c.name||'';S.date=c.date||'';S.start=c.start||'';S.dur=Number(c.dur)||30;S.vv=typeof c.vv==='number'?c.vv:10;
+ S.duos=Array.isArray(c.duos)&&c.duos.length===8?c.duos:null;S.draw=Array.isArray(c.draw)&&c.draw.length===8?c.draw:null;
+ S.players=(st.players||[]).map(p=>({id:String(p.id),name:String(p.name||''),pts:Number(p.pts)||0,g:p.g==='M'||p.g==='V'?p.g:'',ts:Number(p.ts)||0,hidden:!!p.hidden}));sortP();
+ S.scores=st.scores||{};VER=st.v;lastFull=!!st.full;
+ if(st.full){const ids=new Set(S.players.map(p=>p.id)),before=mineList.length;mineList=mineList.filter(m=>ids.has(m.id));if(mineList.length!==before)saveMine()}
+ me=mineList.length?mineList[0].id:null;if(role==='load')role=PIN?'admin':'player';render()}
+const errMsg=e=>String((e&&e.message)||e||'Er ging iets mis.').replace(/^(Error|Exception):\s*/,'');
+let noteT=null;function fail(e){note=errMsg(e);render();clearTimeout(noteT);noteT=setTimeout(()=>{note='';render()},7000)}
+async function run(fn,...a){const r=await call(fn,...a);apply(r&&r.state?r.state:r);return r}
+const auth=()=>({pin:PIN,mine:mineList});
+const refresh=()=>call('getState',auth()).then(apply).catch(()=>{});
+const adminOp=(op,d)=>run('admin',PIN,op,d||{});
+function saveCfg(reset){render();return adminOp('cfg',{name:S.name,date:S.date,start:S.start,dur:S.dur,vv:S.vv,duos:S.duos,draw:S.draw,resetScores:!!reset}).catch(fail)}
+async function putPlayer(id,o){if(P(id))return adminOp('put',{id,...o});return adminOp('add',o)}
+async function delPlayer(id){return adminOp('del',{id})}
+async function putScore(mid,o){return run('setScore',mid,o)}
+
+/* ---------- spelers ---------- */
+const eff=()=>S.players.slice(0,CAP),res=()=>S.players.slice(CAP,CAP+RES);
+const P=id=>S.players.find(p=>p.id===id);
+const G=p=>p&&(p.g==='M'||p.g==='V')?p.g:'';
+const kind=d=>{const a=G(P(S.duos[d][0])),b=G(P(S.duos[d][1]));return !a||!b?'':a!==b?'mix':a};
+const mixed=d=>{const a=G(P(S.duos[d][0])),b=G(P(S.duos[d][1]));return a&&b&&a!==b};
+const hasMine=()=>mineList.some(m=>{const p=P(m.id);return p&&!p.hidden});
+/* pagina's: deelnemers zien eerst alleen Inschrijven; de rest verschijnt zodra de duo's gemaakt zijn */
+const TABS=['inschrijven','duos','schema','ranking'];let curTab='',selTab='';
+/* organisator: alle pagina's; deelnemers: eerst alleen Inschrijven, na het maken van de duo's alleen Duo's, Spelschema en Ranking */
+const allowedTabs=()=>isAdm()?TABS:S.duos?['duos','schema','ranking']:['inschrijven'];
+function route(){const al=allowedTabs();let t=selTab;if(!al.includes(t))t=al[0];
+ document.querySelectorAll('#tabs a').forEach(a=>{const k=a.dataset.tab;a.hidden=!al.includes(k);if(k===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('#tabs').hidden=al.length<2;TABS.forEach(k=>{$('#p-'+k).hidden=k!==t});if(t!==curTab){if(curTab)window.scrollTo(0,0);curTab=t}}
+$('#tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();selTab=a.dataset.tab;route()});
+const isMine=id=>mineList.some(m=>m.id===id);
+const myDuo=()=>{if(!S.duos||!mineList.length)return null;const d=S.duos.findIndex(x=>x.some(isMine));return d<0?null:d};
+
+/* ---------- duo's: alle koppelingen doorzoeken ---------- */
+function pairings(p,g,off){g=g||p.map(()=>'');off=Number(off)||0;
+ /* damesduo's (V+V) tellen met 'off' punten minder mee, zodat ze na het balanceren ca. 'off' punten sterker zijn dan gemengde duo's */
+ /* vanaf VV_MAX punten krijgt een damesduo geen extra punten meer bovenop een gemengd duo */
+ const val=(i,j)=>{const t=p[i]+p[j];return t-(g[i]==='V'&&g[j]==='V'&&t<VV_MAX?off:0)};const nM=g.filter(x=>x==='M').length,nV=g.filter(x=>x==='V').length,mino=nM<nV?'M':nV<nM?'V':'MV';
+ const okPair=(i,j)=>!(g[i]&&g[j]&&g[i]===g[j]&&mino.includes(g[i]));
+ const n=p.length,mean=p.reduce((a,b)=>a+b,0)/(n/2),used=Array(n).fill(false),cur=[],sums=[],E=1e-9;let best=[Infinity,Infinity],out=[],done=false;
+ (function rec(lo,hi){if(done)return;const i=used.indexOf(false);
+  if(i<0){let sq=0;const mu=sums.reduce((a,b)=>a+b,0)/sums.length;for(const s of sums)sq+=(s-mu)**2;const sp=hi-lo;
+   if(sp<best[0]-E||(Math.abs(sp-best[0])<=E&&sq<best[1]-E)){best=[sp,sq];out=[cur.slice()]}
+   else if(Math.abs(sp-best[0])<=E&&Math.abs(sq-best[1])<=E&&out.length<400){out.push(cur.slice());if(out.length>=400&&best[0]<=E&&best[1]<=E)done=true}return}
+  used[i]=true;
+  for(let j=i+1;j<n;j++){if(used[j]||!okPair(i,j))continue;const s=val(i,j),nlo=Math.min(lo,s),nhi=Math.max(hi,s);if(nhi-nlo>best[0]+E)continue;
+   used[j]=true;cur.push([i,j]);sums.push(s);rec(nlo,nhi);sums.pop();cur.pop();used[j]=false}
+  used[i]=false})(Infinity,-Infinity);
+ return out}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dsum=d=>S.duos[d].reduce((t,id)=>t+(P(id)?P(id).pts:0),0);
+function newDuos(pick){const e=eff();sols=pairings(e.map(p=>p.pts),e.map(G),S.vv);solIx=pick==null?Math.floor(Math.random()*sols.length):pick%sols.length;
+ const pr=sols[solIx].map(([i,j])=>[e[i].id,e[j].id]);pr.sort((a,b)=>(P(b[0]).pts+P(b[1]).pts)-(P(a[0]).pts+P(a[1]).pts));
+ S.duos=pr;S.draw=shuffle([0,1,2,3,4,5,6,7])}
+
+/* ---------- wedstrijden ---------- */
+const D=i=>S.draw?S.draw[i]:null;
+const DEF={q1:[1,'Kwartfinale 1',()=>[D(0),D(1)]],q2:[1,'Kwartfinale 2',()=>[D(2),D(3)]],q3:[1,'Kwartfinale 3',()=>[D(4),D(5)]],q4:[1,'Kwartfinale 4',()=>[D(6),D(7)]],
+ s1:[2,'Wedstrijd 1 · winnaars',()=>seedPair('w',0),['Beste winnaar R1','4e winnaar R1']],s2:[2,'Wedstrijd 2 · winnaars',()=>seedPair('w',1),['2e winnaar R1','3e winnaar R1']],
+ p1:[2,'Wedstrijd 3 · verliezers',()=>seedPair('l',0),['Beste verliezer R1','4e verliezer R1']],p2:[2,'Wedstrijd 4 · verliezers',()=>seedPair('l',1),['2e verliezer R1','3e verliezer R1']],
+ f:[3,'Plaats 1–2',()=>[W('s1'),W('s2')],['Winnaar W1','Winnaar W2']],b3:[3,'Plaats 3–4',()=>[L('s1'),L('s2')],['Verliezer W1','Verliezer W2']],
+ f5:[3,'Plaats 5–6',()=>[W('p1'),W('p2')],['Winnaar W3','Winnaar W4']],f7:[3,'Plaats 7–8',()=>[L('p1'),L('p2')],['Verliezer W3','Verliezer W4']]};
+const ORDER=['q1','q2','q3','q4','s1','s2','p1','p2','f','b3','f5','f7'];
+/* gamesaldo en gewonnen games per duo uit de rondes vóór ronde r */
+function prior(r){const st=[...Array(8)].map(()=>({sal:0,pf:0}));for(const id of ORDER){if(DEF[id][0]>=r)continue;const x=result(id);if(!x)continue;const[a,b]=x.t;st[a].sal+=x.sa-x.sb;st[a].pf+=x.sa;st[b].sal+=x.sb-x.sa;st[b].pf+=x.sb}return st}
+function result(id){const t=DEF[id][2]();if(t[0]==null||t[1]==null)return null;const s=S.scores[id];
+ if(!s||s.a!==t[0]||s.b!==t[1]||typeof s.sa!=='number'||typeof s.sb!=='number')return null;
+ if(s.sa!==s.sb){const aw=s.sa>s.sb;return{w:aw?t[0]:t[1],l:aw?t[1]:t[0],t,sa:s.sa,sb:s.sb,draw:false}}
+ const pr=prior(DEF[id][0]),[a,b]=t,A=pr[a],B=pr[b];let w,why;
+ /* gelijkspel: 1) duo met de minste punten, 2) beste gamesaldo uit de vorige rondes, 3) lukraak (op elk toestel dezelfde uitkomst) */
+ if(dsum(a)!==dsum(b)){w=dsum(a)<dsum(b)?a:b;why='het duo met de minste punten'}
+ else if(A.sal!==B.sal){w=A.sal>B.sal?a:b;why='gelijke punten, dus telt het beste gamesaldo uit de vorige rondes'}
+ else{w=coin(id+':'+a+':'+b)?a:b;why='volledige gelijkstand, dus lukraak aangeduid'}
+ return{w,l:w===a?b:a,t,sa:s.sa,sb:s.sb,draw:true,why}}
+function W(id){const r=result(id);return r?r.w:null}function L(id){const r=result(id);return r?r.l:null}
+/* ronde 2: winnaars en verliezers van ronde 1 elk op gamesaldo, dan gewonnen games, dan laagste duototaal */
+function r1Seeds(kind){const out=[];for(const id of ['q1','q2','q3','q4']){const r=result(id);if(!r)return null;const wa=r.w===r.t[0],sw=wa?r.sa:r.sb,sl=wa?r.sb:r.sa;
+ out.push(kind==='w'?{d:r.w,sal:sw-sl,pf:sw}:{d:r.l,sal:sl-sw,pf:sl})}
+ return out.sort((a,b)=>b.sal-a.sal||dsum(a.d)-dsum(b.d)||hsh('r1:'+a.d)-hsh('r1:'+b.d)||a.d-b.d)}
+/* vaste 'lukrake' keuze: dezelfde uitkomst op elk toestel, afhankelijk van de loting */
+function hsh(k){const str=k+'|'+(S.draw||[]).join('');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const coin=k=>hsh(k)%2===0;
+function seedPair(kind,i){const s=r1Seeds(kind);if(!s)return[null,null];return i===0?[s[0].d,s[3].d]:[s[1].d,s[2].d]}
+function seedNote(id,d){if(DEF[id][0]!==2||d==null)return'';const kind=id[0]==='s'?'w':'l',s=r1Seeds(kind);if(!s)return'';const i=s.findIndex(x=>x.d===d);return ` · ${i+1}e ${kind==='w'?'winnaar':'verliezer'}, gamesaldo R1 ${s[i].sal>0?'+':''}${fmt(s[i].sal)}`}
+function roundTime(r){if(!S.start)return'';const[h,m]=S.start.split(':').map(Number);const t=h*60+m+(r-1)*(Number(S.dur)||0);return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function canScore(t){return canW()&&t[0]!=null&&t[1]!=null}
+
+/* ---------- ranking ---------- */
+function standings(){const st=[...Array(8)].map((_,d)=>({d,w:0,g:0,l:0,pf:0,pa:0,pos:null}));
+ for(const id of ORDER){const r=result(id);if(!r)continue;const[a,b]=r.t;st[a].pf+=r.sa;st[a].pa+=r.sb;st[b].pf+=r.sb;st[b].pa+=r.sa;if(r.draw){st[a].g++;st[b].g++}else{st[r.w].w++;st[r.l].l++}}
+ [['f',1],['b3',3],['f5',5],['f7',7]].forEach(([id,p])=>{const r=result(id);if(r){st[r.w].pos=p;st[r.l].pos=p+1}});
+ return st.sort((x,y)=>(x.pos??99)-(y.pos??99)||(y.pf-y.pa)-(x.pf-x.pa)||y.pf-x.pf)}
+/* medailles voor de eerste drie */
+const MED={1:['#f6d55c','#d4a017','#8a6408','goud'],2:['#eef1f4','#b9c0c8','#6b737d','zilver'],3:['#f0b27a','#c4773b','#7a4418','brons']};
+function medal(n){const c=MED[n];if(!c)return String(n);return `<svg class="medal" viewBox="0 0 48 64" role="img" aria-label="${n} · ${c[3]}"><path d="M10 0h11l9 22-10 4z" fill="#1c3d6e"/><path d="M38 0H27l-9 22 10 4z" fill="#d9252e"/><defs><radialGradient id="m${n}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${c[0]}"/><stop offset=".6" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient></defs><circle cx="24" cy="42" r="20" fill="url(#m${n})" stroke="${c[2]}" stroke-width="1.5"/><circle cx="24" cy="42" r="14.5" fill="none" stroke="${c[0]}" stroke-opacity=".8" stroke-width="1.5"/><text x="24" y="49" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="${c[2]}">${n}</text></svg>`}
+const duoName=d=>S.duos[d].map(id=>P(id)?P(id).name:'(afgemeld)').join(' & ');
+
+/* ---------- tekenen ---------- */
+function render(){const ae=document.activeElement,act=ae&&ae.id,actV=ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)?ae.value:null;
+ const adm=isAdm(),locked=!!S.duos,e=eff(),r=res(),mine=myDuo();
+ $('#evTitle').innerHTML=esc(S.name||'Tennisevent').replace(/i/g,'<span class="idot">ı<i></i></span>');$('#evTitle').setAttribute('aria-label',S.name||'Tennisevent');
+ $('#evTitle').hidden=adm&&editTitle;$('#titleBtn').hidden=!(adm&&!editTitle);$('#titleBox').hidden=!(adm&&editTitle);
+ if(!(adm&&editTitle))$('#evName').value=S.name||'';$('#evDate').value=S.date||'';$('#evStart').value=S.start||'';$('#evDur').value=S.dur||'';
+ ['evName','evDate','evStart','evDur'].forEach(k=>{$('#'+k).disabled=!adm});
+ ['evDate','evStart'].forEach(k=>{$('#'+k).parentElement.hidden=!adm&&!$('#'+k).value});$('#evDur').parentElement.hidden=!adm&&!S.start;$('.meta').hidden=!adm&&!S.date&&!S.start;
+ const M={load:'Laden…',admin:'Je bent aangemeld als organisator: je beheert de inschrijvingen, maakt de duo\'s en kan alle scores aanpassen.',player:'Schrijf je in en geef na je wedstrijd zelf de score in. Iedereen met deze link ziet hetzelfde schema.'};
+ $('#mode').textContent=(M[role]||'')+(LIVE?'':' (Testversie: config.js bevat nog geen geldige link naar de opslag, dus gegevens blijven in deze browser. Organisatorcode: test.)');
+ $('#note').textContent=note;$('#note').style.display=note?'':'none';
+ $('#org').innerHTML=role==='admin'?'<button class="lite" data-act="logout">Afmelden als organisator</button>':role==='player'?(showLogin?'<form id="orgF" class="orgf"><input id="orgPin" type="password" placeholder="Organisatorcode" aria-label="Organisatorcode" autocomplete="current-password"><button class="lite" type="submit">Aanmelden</button></form>':'<button class="lite" data-act="login">Organisator? Meld je aan</button>'):'';
+ $('#count').innerHTML=`${e.length}<small> / ${CAP} plaatsen</small><br><span style="font-size:24px">${r.length}</span><small> / ${RES} reserves</small>`;
+ /* inschrijfvak */
+ const full=S.players.length>=CAP+RES;let info='',showForm=false;
+ if(role==='load')info='<p class="sub">Inschrijvingen laden…</p>';
+ else if(role==='player'&&mineList.length&&!showMore){info=mineList.map(m=>{const p=P(m.id);if(!p)return'';const i=S.players.indexOf(p),isRes=i>=CAP,canLeave=!locked||isRes,dk=S.duos?S.duos.findIndex(x=>x.includes(p.id)):-1;
+  return `<div class="me-card"><span>Ingeschreven vanaf dit toestel</span><b>${esc(p.name)} · ${G(p)?G(p)+' · ':''}${fmt(p.pts)} punten</b><span>${isRes?'Reserve '+(i-CAP+1):'Plaats '+(i+1)}${dk>=0?' · Duo '+LET[dk]:''}</span>${canLeave?`<button class="ghost" data-leave="${esc(p.id)}">${armed['l'+p.id]?'Zeker? Klik opnieuw':'Uitschrijven'}</button>`:''}</div>`}).join('')+(full?'':'<button class="ghost" data-act="more">Nog iemand inschrijven</button>')}
+ else showForm=true;
+ $('#regInfo').innerHTML=info;$('#f').style.display=showForm?'':'none';
+ $('#fTitle').textContent=adm?'Speler toevoegen':'Schrijf je in';
+ $('#fBtn').disabled=full;$('#fBtn').textContent=full?'Volzet':e.length<CAP?'Inschrijven':'Inschrijven als reserve';
+ const tile=(p,i,isRes)=>p?`<div class="slot on${isRes?' res':''}${isMine(p.id)?' me':''}"><span class="n">${isRes?'R'+(i+1):i+1}${isMine(p.id)?' · jij':''}</span><span class="nm">${esc(p.name)}</span><span class="pt">${G(p)&&!adm?G(p)+' · ':''}${fmt(p.pts)} punten</span>${adm?`<select data-g="${esc(p.id)}" aria-label="Geslacht ${esc(p.name)}"><option value=""${G(p)?'':' selected'}>M/V?</option><option${G(p)==='M'?' selected':''}>M</option><option${G(p)==='V'?' selected':''}>V</option></select>`:''}${adm&&(!locked||isRes)?`<button class="x" data-del="${esc(p.id)}" aria-label="${esc(p.name)} verwijderen">✕</button>`:''}</div>`:`<div class="slot${isRes?' res':''}"><span class="n">${isRes?'R'+(i+1):i+1}</span></div>`;
+ const noG=e.filter(p=>!G(p)).length;
+ $('#board').innerHTML=[...Array(CAP)].map((_,i)=>tile(e[i],i,false)).join('');
+ $('#resv').innerHTML=[...Array(RES)].map((_,i)=>tile(r[i],i,true)).join('');
+ let demo='';
+ if(adm&&!S.players.length)demo='<p class="sub" style="margin-top:14px">Eerst even uitproberen? <button class="ghost" data-act="demo">Testgegevens invullen</button></p>';
+ else if(adm&&locked)demo='<p class="sub" style="margin-top:14px">De duo\'s zijn gemaakt: vaste spelers kunnen niet meer verwijderd worden. Valt iemand weg? Vervang die persoon bij "Duo\'s" door een reserve.</p>';
+ if(adm&&S.players.length)demo+=`<p style="margin-top:10px"><button class="ghost" data-act="wipe">${armed.wipe?'Zeker? Alles wordt gewist':'Alles wissen (nieuw toernooi)'}</button></p>`;
+ $('#demo').innerHTML=demo;
+ const showList=true;$('#lists').hidden=!showList;$('#listHide').hidden=showList;
+ if(!showList)$('#listHide').textContent=role==='load'?'Laden…':'Zodra je ingeschreven bent, zie je hier wie er al ingeschreven is.';
+
+ /* duo's */
+ const bar=[];
+ if(!locked){if(adm)bar.push(`<label class="vvset">Damesduo's ca. <input id="vvIn" type="number" min="0" step="1" value="${esc(S.vv)}"> punten sterker dan gemengde duo's, tot een damesduo samen ${VV_MAX} punten heeft</label>`);if(adm)bar.push(`<button class="red" data-act="make" ${e.length<CAP?'disabled':''}>Maak 8 duo's</button>`);if(e.length<CAP)bar.push(`<span class="sub" style="margin:0">Nog ${CAP-e.length} inschrijving${CAP-e.length===1?'':'en'} nodig.</span>`);else if(noG&&adm)bar.push(`<span class="sub" style="margin:0;color:var(--red);font-weight:600">Van ${noG} speler${noG===1?'':'s'} is het geslacht nog niet ingevuld: vul dat eerst aan bij Inschrijven, anders kan de tool niet zorgen voor gemengde duo's.</span>`)}
+ else if(adm){bar.push(`<button class="ghost" data-act="other">Andere gelijkwaardige indeling</button>`,`<button class="ghost" data-act="undo">${armed.undo?'Zeker? Scores worden gewist':'Duo\'s ongedaan maken'}</button>`)}
+ $('#duoBar').innerHTML=bar.join('');
+ if(!locked){$('#duoOut').innerHTML=`<div class="empty">${adm?'Zodra de 16 vaste plaatsen gevuld zijn, kan je de duo\'s laten samenstellen.':'De organisator stelt de duo\'s samen zodra de 16 plaatsen gevuld zijn.'}</div>`}
+ else{const sums=S.duos.map((_,d)=>dsum(d)),mn=Math.min(...sums),mx=Math.max(...sums),avg=sums.reduce((a,b)=>a+b,0)/8;
+  $('#duoOut').innerHTML=`<div class="stats"><span><b>${fmt(avg)}</b>gemiddelde per duo</span><span><b>${fmt(mn)} – ${fmt(mx)}</b>laagste – hoogste</span><span><b>${fmt(mx-mn)}</b>verschil sterkste en zwakste duo</span><span><b>${S.duos.filter((_,d)=>mixed(d)).length} / 8</b>gemengde duo's</span>${(()=>{const av=k=>{const x=S.duos.map((_,d)=>d).filter(d=>kind(d)===k).map(dsum);return x.length?x.reduce((a,b)=>a+b,0)/x.length:null};const am=av('mix'),aV=av('V'),aM=av('M');return (am!=null&&aV!=null?`<span><b>${fmt(am)} / ${fmt(aV)}</b>gemiddelde gemengd / damesduo (doel: +${fmt(S.vv)} onder ${VV_MAX} punten)</span>`:'')+(am!=null&&aM!=null?`<span><b>${fmt(aM)}</b>gemiddelde herenduo</span>`:'')})()}</div><div class="duos">${S.duos.map((pair,d)=>`<div class="duo"${d===mine?' style="box-shadow:0 0 0 3px var(--ball)"':''}><div class="hd"><span class="L">Duo ${LET[d]}${d===mine?' · jouw duo':''}${kind(d)?`<span class="tag${kind(d)==='mix'?'':' no'}">${{mix:'gemengd',V:'damesduo',M:'herenduo'}[kind(d)]}</span>`:''}</span><span class="sum">${fmt(sums[d])}</span></div>${pair.map(id=>{const p=P(id);return `<div class="pl"><span>${esc(p?p.name:'(afgemeld)')}${G(p)?' ('+G(p)+')':''}</span><span>${p?fmt(p.pts):''}</span></div>`+(adm&&r.length?`<select data-rep="${esc(id)}" aria-label="Vervang ${esc(p?p.name:'')}"><option value="">Vervang door reserve…</option>${r.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${G(x)?G(x)+', ':''}${fmt(x.pts)})</option>`).join('')}</select>`:'')}).join('')}</div>`).join('')}</div>`}
+
+ /* schema */
+ const anyScore=ORDER.some(id=>result(id));
+ $('#schBar').innerHTML=locked&&adm?`<button class="ghost" data-act="draw" ${anyScore?'disabled':''}>Nieuwe loting kwartfinales</button>${anyScore?'<span class="sub" style="margin:0">Loting ligt vast zodra er een score is ingevuld.</span>':''}`:'';
+ if(!locked){$('#schOut').innerHTML='<div class="empty">Het spelschema verschijnt zodra de duo\'s gemaakt zijn.</div>'}
+ else{const RD=[[1,'Ronde 1 · Kwartfinales'],[2,'Ronde 2 · Winnaars en verliezers'],[3,'Ronde 3 · Om plaats 1 tot 8']];
+  $('#schOut').innerHTML='<div class="rounds">'+RD.map(([rn,rl])=>`<div><div class="rh">${rl}</div><div class="rt">${roundTime(rn)?'Start '+roundTime(rn)+' · ':''}4 terreinen tegelijk</div>${ORDER.filter(id=>DEF[id][0]===rn).map((id,k)=>match(id,k+1)).join('')}</div>`).join('')+'</div>'}
+
+ /* ranking */
+ {const left=locked?ORDER.filter(id=>!result(id)).length:ORDER.length;
+  if(left){$('#rkSub').textContent='De eindranking verschijnt hier zodra alle wedstrijden gespeeld zijn.';$('#rkOut').innerHTML='';$('#rkBar').innerHTML=''}
+  else{const st=standings();$('#rkSub').textContent='';
+   $('#rkBar').innerHTML='<button class="ghost" data-act="copy">Ranking kopiëren</button><span id="cpMsg" class="sub" style="margin:0"></span>';
+   $('#rkOut').innerHTML=`<div class="scroll"><table><thead><tr><th>Plaats</th><th>Duo</th></tr></thead><tbody>${st.map(x=>`<tr class="${x.pos===1?'p1':''}"><td class="pos">${medal(x.pos)}</td><td><b>Duo ${LET[x.d]}</b><br>${esc(duoName(x.d))}</td></tr>`).join('')}</tbody></table></div>`}}
+ route();
+ if(act){const el=document.getElementById(act);if(el&&el.focus&&!el.disabled){if(actV!=null&&el!==ae)el.value=actV;el.focus()}}}
+
+function match(id,veld){const[rn,lbl,fn,ph]=DEF[id],t=fn(),r=result(id),s=S.scores[id],ok=canScore(t),same=s&&s.a===t[0]&&s.b===t[1],mine=myDuo();
+ const row=(k)=>{const d=t[k],v=same?(k?s.sb:s.sa):null,name=d==null?`<span class="tn tbd">${ph?ph[k]:'—'}</span>`:`<span class="tn">Duo ${LET[d]}<small>${esc(duoName(d))}${seedNote(id,d)}</small></span>`;
+  const cls=r&&d!=null?(r.draw?' d':r.w===d?' w':''):'';
+  return `<div class="tm${cls}${d!=null&&d===mine?' mine':''}">${name}<input id="sc-${id}-${k}" data-sc="${id}" data-k="${k}" inputmode="numeric" aria-label="Games ${esc(lbl)}" placeholder="games" value="${v==null?'':v}" ${ok?'':'disabled'}></div>`};
+ const tie=r&&r.draw?`<div class="tie">Gelijkspel. Duo ${LET[r.w]} ${rn===3?'krijgt de hogere plaats':'gaat door als winnaar'}: ${r.why}.</div>`:'';
+ return `<div class="m"><div class="mh"><b>${lbl}</b><span>Terrein ${veld}</span></div>${row(0)}${row(1)}${tie}</div>`}
+
+/* ---------- interactie ---------- */
+function arm(k){armed[k]=1;render();setTimeout(()=>{armed[k]=0;render()},4000)}
+$('#f').addEventListener('submit',async ev=>{ev.preventDefault();if(!canW())return;const n=$('#fName').value.trim().replace(/\s+/g,' '),raw=$('#fPts').value.trim().replace(',','.'),pts=Number(raw),m=$('#fMsg'),gEl=document.querySelector('input[name=fG]:checked'),g=gEl?gEl.value:'';
+ if(!n){m.textContent='Vul een naam in.';return}if(raw===''||!isFinite(pts)||pts<0){m.textContent='Vul een geldig aantal punten in (0 of meer).';return}if(!g){m.textContent='Kies het geslacht: M of V.';return}
+ if(S.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){m.textContent=`${n} staat al op de lijst.`;return}
+ if(S.players.length>=CAP+RES){m.textContent='Alle plaatsen en reserveplaatsen zijn bezet.';return}
+ const btn=$('#fBtn');btn.disabled=true;m.textContent='Bezig…';
+ try{if(isAdm()){await adminOp('add',{name:n,pts,g})}else{const r=await run('register',n,pts,g);mineList.push({id:r.id,token:r.token});saveMine();me=mineList[0].id;showMore=false}
+  const isRes=S.players.findIndex(p=>p.name===n)>=CAP;$('#fName').value='';$('#fPts').value='';if(gEl)gEl.checked=false;m.textContent=isRes?`${n} staat op de reservelijst.`:`${n} is ingeschreven.`;render()}
+ catch(e){m.textContent=errMsg(e)}finally{btn.disabled=false;render()}});
+['evName','evDate','evStart','evDur'].forEach(k=>$('#'+k).addEventListener('change',e=>{if(!isAdm())return;const f={evName:'name',evDate:'date',evStart:'start',evDur:'dur'}[k];const v=k==='evDur'?Number(e.target.value)||30:e.target.value.trim().replace(/\s+/g,' ');if(k==='evName'&&!v)return;if(S[f]===v)return;S[f]=v;saveCfg()}));
+$('#evName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();editTitle=false;render()}if(e.key==='Escape'){editTitle=false;render()}});
+$('#app').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||!canW())return;const a=b.dataset.act;
+ try{
+ if(a==='titleEdit'){editTitle=true;render();const t=$('#evName');t.value=S.name||'';t.focus();t.select();return}
+ if(a==='titleCancel'){editTitle=false;render();return}
+ if(a==='titleDone'){const v=$('#evName').value.trim().replace(/\s+/g,' ');editTitle=false;if(v&&v!==S.name){S.name=v;saveCfg()}else render();return}
+ if(a==='login'){showLogin=true;render();const pi=$('#orgPin');if(pi)pi.focus();return}
+ if(a==='logout'){PIN=null;LS('dt-pin',null);role='player';showLogin=false;await refresh();render();return}
+ if(a==='more'){showMore=true;render();$('#fName').focus();return}
+ if(b.dataset.leave){const id=b.dataset.leave,k='l'+id;if(!armed[k])return arm(k);armed[k]=0;const mm=mineList.find(x=>x.id===id);if(!mm)return;await run('unregister',id,mm.token);mineList=mineList.filter(x=>x.id!==id);saveMine();await refresh();render();return}
+ if(!isAdm()){if(a==='copy')copy();return}
+ if(b.dataset.del){const i=S.players.findIndex(p=>p.id===b.dataset.del);if(i<0||(S.duos&&i<CAP))return;await delPlayer(b.dataset.del);return}
+ if(a==='demo'){const N=['Lotte','Jens','Fien','Ward','Noor','Arne','Emma','Lars','Hanne','Thibo','Lien','Robbe','Sara','Bram','Elise','Kobe','Mira','Senne'];await adminOp('addMany',{list:N.map((n,i)=>({name:n+' (test)',pts:Math.round(5+Math.random()*45),g:i%2?'M':'V'}))})}
+ if(a==='wipe'){if(!armed.wipe)return arm('wipe');armed.wipe=0;sols=[];await adminOp('wipe')}
+ if(a==='make'){newDuos();await saveCfg(true);selTab='duos';route()}
+ if(a==='other'){if(!sols.length)sols=pairings(eff().map(p=>p.pts),eff().map(G),S.vv);if(sols.length<2){$('#duoBar').insertAdjacentHTML('beforeend','<span class="sub" style="margin:0">Er is maar één optimale indeling.</span>');return}newDuos(solIx+1);await saveCfg(true)}
+ if(a==='undo'){if(!armed.undo&&Object.keys(S.scores).length)return arm('undo');armed.undo=0;S.duos=null;S.draw=null;sols=[];await saveCfg(true)}
+ if(a==='draw'){S.draw=shuffle([0,1,2,3,4,5,6,7]);await saveCfg(true)}
+ if(a==='copy')copy();
+ }catch(e){fail(e)}});
+function copy(){const txt=(S.name?S.name+' – ':'')+'Eindstand\n'+standings().map(x=>`${x.pos}. Duo ${LET[x.d]}: ${duoName(x.d)}`).join('\n');
+ navigator.clipboard.writeText(txt).then(()=>{$('#cpMsg').textContent='Gekopieerd.'}).catch(()=>{$('#cpMsg').textContent='Kopiëren lukte niet in deze weergave.'})}
+$('#app').addEventListener('change',async ev=>{const t=ev.target;if(!canW())return;
+ try{
+ if(t.dataset.sc){const id=t.dataset.sc,tm=DEF[id][2]();if(!canScore(tm))return;const old=S.scores[id],same=old&&old.a===tm[0]&&old.b===tm[1],s=same?{...old}:{a:tm[0],b:tm[1],sa:null,sb:null};
+  const v=t.value.trim()===''?null:Number(t.value.replace(',','.'));if(v!=null&&(!isFinite(v)||v<0||v%1)){t.value='';return}
+  s[t.dataset.k==='0'?'sa':'sb']=v;await putScore(id,s.sa==null&&s.sb==null?null:s)}
+ if(t.id==='vvIn'&&isAdm()){const v=Number(t.value);if(isFinite(v)&&v>=0){S.vv=v;sols=[];saveCfg()}else t.value=S.vv;return}
+ if(t.dataset.g!=null&&t.dataset.g!==''&&isAdm()){const p=P(t.dataset.g);if(p)await putPlayer(p.id,{name:p.name,pts:p.pts,g:t.value,ts:p.ts});return}
+ if(t.dataset.rep&&t.value&&isAdm()){const pid=t.dataset.rep,rid=t.value,old=P(pid),rp=P(rid);if(!rp)return;
+  S.duos=S.duos.map(d=>d.map(x=>x===pid?rid:x));await saveCfg();await putPlayer(rid,{name:rp.name,pts:rp.pts,g:G(rp),ts:old?old.ts:rp.ts});if(old)await delPlayer(pid)}
+ }catch(e){fail(e)}});
+
+/* ---------- opstarten ---------- */
+document.addEventListener('submit',async ev=>{if(ev.target.id!=='orgF')return;ev.preventDefault();const v=$('#orgPin').value.trim();if(!v)return;
+ try{const ok=await call('checkPin',v);if(ok){PIN=v;LS('dt-pin',v);role='admin';showLogin=false;note='';await refresh();render()}else fail('Verkeerde organisatorcode.')}catch(e){fail(e)}});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+render();
+(async()=>{const saved=LS('dt-pin');if(saved){try{if(await call('checkPin',saved))PIN=saved;else LS('dt-pin',null)}catch(e){}}
+ try{apply(await call('getState',auth()))}catch(e){role='player';fail('De gegevens konden niet geladen worden. Herlaad de pagina.')}
+ setInterval(async()=>{if(document.hidden)return;const a=document.activeElement;if(a&&a.tagName==='SELECT')return;try{const st=await call('getState',auth());if(st.v!==VER||st.full!==lastFull)apply(st)}catch(e){}},10000)})();
+}</script>
+</body></html>
